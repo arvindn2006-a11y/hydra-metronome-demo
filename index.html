@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HYDRA METRONOME — Confluent Canal Arcade</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Orbitron:wght@500;700;800;900&family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles/main.css" />
+</head>
+<body>
+  <div id="app">
+    <!-- Background ambient canvas for menus -->
+    <canvas id="bg-canvas" aria-hidden="true"></canvas>
+
+    <!-- 1. SPLASH SCREEN -->
+    <section id="screen-splash" class="screen active">
+      <div class="splash-core">
+        <div class="hydra-emblem">
+          <div class="emblem-ring ring-outer"></div>
+          <div class="emblem-ring ring-mid"></div>
+          <div class="emblem-ring ring-inner"></div>
+          <div class="emblem-pendulum"></div>
+        </div>
+        <h1 class="title-glitch" data-text="HYDRA METRONOME">HYDRA METRONOME</h1>
+        <p class="subtitle">CONFLUENT CANAL SYNCHRONIZATION ENGINE</p>
+        <button id="btn-splash-enter" class="btn-primary pulse-glow">
+          <span>INITIALIZE HYDRO-CORE</span>
+        </button>
+        <p class="hint-text">Click to engage audio &amp; enter the aqueducts</p>
+      </div>
+    </section>
+
+    <!-- 2. ANIMATED LOADING SCREEN -->
+    <section id="screen-loading" class="screen">
+      <div class="loading-box glass-panel">
+        <div class="loading-spinner">
+          <div class="hydro-wave"></div>
+        </div>
+        <h2 class="loading-title">CALIBRATING CONDUITS</h2>
+        <div class="progress-track">
+          <div id="loading-bar" class="progress-fill"></div>
+        </div>
+        <p id="loading-status" class="mono-status">Pressurizing primary aqueducts...</p>
+      </div>
+    </section>
+
+    <!-- 3. MAIN MENU -->
+    <section id="screen-menu" class="screen">
+      <div class="menu-layout">
+        <header class="menu-header">
+          <div class="brand-badge">SECTOR-09 // HYDRO-RHYTHM PROTOCOL</div>
+          <h1 class="game-logo">HYDRA <span>METRONOME</span></h1>
+          <p class="tagline">Master indirect momentum. Synchronize the confluent canals.</p>
+        </header>
+
+        <nav class="menu-nav glass-panel">
+          <button id="btn-menu-play" class="menu-btn primary">
+            <span class="btn-tag">01</span>
+            <span class="btn-label">CAMPAIGN</span>
+            <span class="btn-sub">Select Aqueduct Sector</span>
+          </button>
+          <button id="btn-menu-endless" class="menu-btn">
+            <span class="btn-tag">02</span>
+            <span class="btn-label">ENDLESS SURVIVAL</span>
+            <span class="btn-sub">Infinite Tempo Escalation</span>
+          </button>
+          <button id="btn-menu-daily" class="menu-btn">
+            <span class="btn-tag">03</span>
+            <span class="btn-label">DAILY CHALLENGE</span>
+            <span class="btn-sub" id="daily-menu-sub">Seeded Aqueduct Trial</span>
+          </button>
+          <div class="menu-row-2">
+            <button id="btn-menu-achievements" class="menu-btn compact">
+              <span class="btn-label">ACHIEVEMENTS</span>
+              <span class="btn-sub" id="menu-ach-count">0 / 10 Unlocked</span>
+            </button>
+            <button id="btn-menu-settings" class="menu-btn compact">
+              <span class="btn-label">SETTINGS</span>
+              <span class="btn-sub">Audio &amp; Visuals</span>
+            </button>
+          </div>
+          <button id="btn-menu-howto" class="menu-btn compact">
+            <span class="btn-label">FIELD MANUAL &amp; CONTROLS</span>
+            <span class="btn-sub">Indirect Rebound Guide</span>
+          </button>
+        </nav>
+
+        <footer class="menu-stats glass-panel">
+          <div class="stat-pill">
+            <span class="stat-k">TOTAL STARS</span>
+            <span class="stat-v" id="menu-total-stars">0 / 6</span>
+          </div>
+          <div class="stat-pill">
+            <span class="stat-k">BEST ENDLESS</span>
+            <span class="stat-v" id="menu-best-endless">0</span>
+          </div>
+          <div class="stat-pill">
+            <span class="stat-k">DAILY BEST</span>
+            <span class="stat-v" id="menu-best-daily">0</span>
+          </div>
+        </footer>
+      </div>
+    </section>
+
+    <!-- 4. LEVEL SELECTION -->
+    <section id="screen-levels" class="screen">
+      <div class="panel-container">
+        <div class="screen-topbar">
+          <button id="btn-levels-back" class="btn-ghost">&larr; MAIN MENU</button>
+          <h2 class="screen-title">AQUEDUCT SECTORS</h2>
+          <div class="topbar-meta" id="levels-stars-summary">0 / 6 STARS</div>
+        </div>
+
+        <div id="level-cards-grid" class="level-grid">
+          <!-- Populated dynamically by ui.js with animated canvas previews -->
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. GAMEPLAY SCREEN + GLASSMORPHISM HUD -->
+    <section id="screen-game" class="screen">
+      <canvas id="game-canvas"></canvas>
+
+      <!-- Top HUD -->
+      <div id="hud-top" class="hud-bar">
+        <div class="hud-group glass-hud">
+          <div class="hud-metric">
+            <span class="hud-label">SCORE</span>
+            <span class="hud-value mono" id="hud-score">000000</span>
+          </div>
+          <div class="hud-divider"></div>
+          <div class="hud-metric">
+            <span class="hud-label">COMBO</span>
+            <span class="hud-value combo-val" id="hud-combo">1x</span>
+          </div>
+          <div class="hud-divider"></div>
+          <div class="hud-metric">
+            <span class="hud-label">TIME</span>
+            <span class="hud-value mono" id="hud-timer">00:00</span>
+          </div>
+        </div>
+
+        <div class="hud-objective glass-hud">
+          <span class="obj-badge" id="hud-level-name">DELTA AWAKENING</span>
+          <span class="obj-text" id="hud-objective">Synchronize all canal nodes</span>
+        </div>
+
+        <div class="hud-group glass-hud">
+          <div class="hud-metric">
+            <span class="hud-label">INTEGRITY</span>
+            <div id="hud-lives" class="lives-pips"></div>
+          </div>
+          <div class="hud-divider"></div>
+          <button id="btn-hud-mute" class="hud-icon-btn" title="Mute / Unmute">VOL</button>
+          <button id="btn-hud-restart" class="hud-icon-btn" title="Restart (R)">RST</button>
+          <button id="btn-hud-pause" class="hud-icon-btn" title="Pause (ESC)">II</button>
+        </div>
+      </div>
+
+      <!-- Boss Health Bar (visible during Boss Encounter) -->
+      <div id="hud-boss" class="boss-hud glass-hud hidden">
+        <div class="boss-header">
+          <span class="boss-name">AEGIS-IX HYDRO-LOCK</span>
+          <span class="boss-phase" id="hud-boss-phase">PHASE 1 / 3</span>
+        </div>
+        <div class="boss-bar-track">
+          <div id="hud-boss-fill" class="boss-bar-fill"></div>
+        </div>
+      </div>
+
+      <!-- Left/Right Gauges (Water Flow, Sync %, Energy) -->
+      <div id="hud-gauges" class="hud-gauges">
+        <div class="gauge-card glass-hud">
+          <div class="gauge-head">
+            <span>WATER FLOW</span>
+            <span id="hud-flow-pct" class="mono">75%</span>
+          </div>
+          <div class="gauge-track">
+            <div id="hud-flow-bar" class="gauge-fill flow"></div>
+          </div>
+        </div>
+
+        <div class="gauge-card glass-hud">
+          <div class="gauge-head">
+            <span>SYNC</span>
+            <span id="hud-sync-pct" class="mono">0%</span>
+          </div>
+          <div class="gauge-track">
+            <div id="hud-sync-bar" class="gauge-fill sync"></div>
+          </div>
+        </div>
+
+        <div class="gauge-card glass-hud">
+          <div class="gauge-head">
+            <span>ENERGY</span>
+            <span id="hud-energy-pct" class="mono">60%</span>
+          </div>
+          <div class="gauge-track">
+            <div id="hud-energy-bar" class="gauge-fill energy"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tutorial Banner (Level 1) -->
+      <div id="hud-tutorial" class="tutorial-banner glass-hud hidden">
+        <div class="tut-step" id="tut-step-badge">STEP 1/4</div>
+        <div class="tut-body" id="tut-text">Drag the pendulum carriage or press A / D to shift its swing arc.</div>
+      </div>
+
+      <!-- Bottom Power-ups Bar -->
+      <div id="hud-bottom" class="hud-bottom">
+        <div class="abilities-rack glass-hud" id="abilities-rack">
+          <button class="ability-slot selected" data-ability="0" title="Time-Slow (1 / Space)">
+            <span class="ab-key">1</span>
+            <span class="ab-name">TIME SLOW</span>
+            <span class="ab-cost">25 EN</span>
+            <div class="ab-cd"></div>
+          </button>
+          <button class="ability-slot" data-ability="1" title="Water-Flow Boost (2 / Space)">
+            <span class="ab-key">2</span>
+            <span class="ab-name">FLOW SURGE</span>
+            <span class="ab-cost">25 EN</span>
+            <div class="ab-cd"></div>
+          </button>
+          <button class="ability-slot" data-ability="2" title="Temporary Shield (3 / Space)">
+            <span class="ab-key">3</span>
+            <span class="ab-name">AEGIS SHIELD</span>
+            <span class="ab-cost">30 EN</span>
+            <div class="ab-cd"></div>
+          </button>
+          <button class="ability-slot" data-ability="3" title="Precision Mode (4 / Space)">
+            <span class="ab-key">4</span>
+            <span class="ab-name">PRECISION</span>
+            <span class="ab-cost">20 EN</span>
+            <div class="ab-cd"></div>
+          </button>
+          <button class="ability-slot" data-ability="4" title="Chain Reaction (5 / Space)">
+            <span class="ab-key">5</span>
+            <span class="ab-name">CHAIN ARC</span>
+            <span class="ab-cost">40 EN</span>
+            <div class="ab-cd"></div>
+          </button>
+        </div>
+
+        <div class="controls-hint glass-hud">
+          <span>DRAG / A-D: Slide Weight</span>
+          <span>TAB: Switch Weight</span>
+          <span>SPACE: Fire Ability</span>
+          <span>ESC: Pause</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. PAUSE MENU -->
+    <div id="modal-pause" class="modal hidden">
+      <div class="modal-card glass-panel">
+        <h2 class="modal-title">SYSTEM PAUSED</h2>
+        <p class="modal-sub">Hydro-conduit time dilation active</p>
+        <div class="modal-actions">
+          <button id="btn-pause-resume" class="btn-primary">RESUME</button>
+          <button id="btn-pause-restart" class="btn-secondary">RESTART LEVEL</button>
+          <button id="btn-pause-settings" class="btn-secondary">SETTINGS</button>
+          <button id="btn-pause-quit" class="btn-danger">EXIT TO MENU</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 7. SETTINGS MODAL -->
+    <div id="modal-settings" class="modal hidden">
+      <div class="modal-card glass-panel wide">
+        <div class="modal-header">
+          <h2 class="modal-title">SYSTEM SETTINGS</h2>
+          <button id="btn-settings-close" class="btn-ghost">CLOSE</button>
+        </div>
+        <div class="settings-list">
+          <label class="setting-row">
+            <span>Master Audio</span>
+            <input id="set-master-vol" type="range" min="0" max="100" value="80" />
+          </label>
+          <label class="setting-row">
+            <span>Ambient Music</span>
+            <input id="set-music-vol" type="range" min="0" max="100" value="65" />
+          </label>
+          <label class="setting-row">
+            <span>Sound Effects</span>
+            <input id="set-sfx-vol" type="range" min="0" max="100" value="85" />
+          </label>
+          <label class="setting-row toggle">
+            <span>Mute All Audio</span>
+            <input id="set-mute" type="checkbox" />
+          </label>
+          <label class="setting-row toggle">
+            <span>Combo Screen Shake</span>
+            <input id="set-shake" type="checkbox" checked />
+          </label>
+          <label class="setting-row toggle">
+            <span>High Particle Density</span>
+            <input id="set-particles" type="checkbox" checked />
+          </label>
+        </div>
+        <div class="settings-footer">
+          <button id="btn-reset-save" class="btn-danger small">RESET PROGRESS DATA</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 8. ACHIEVEMENTS MODAL -->
+    <div id="modal-achievements" class="modal hidden">
+      <div class="modal-card glass-panel wide">
+        <div class="modal-header">
+          <h2 class="modal-title">ACHIEVEMENTS</h2>
+          <button id="btn-ach-close" class="btn-ghost">CLOSE</button>
+        </div>
+        <div id="achievements-grid" class="ach-grid">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+    </div>
+
+    <!-- HOW TO PLAY MODAL -->
+    <div id="modal-howto" class="modal hidden">
+      <div class="modal-card glass-panel wide">
+        <div class="modal-header">
+          <h2 class="modal-title">FIELD MANUAL</h2>
+          <button id="btn-howto-close" class="btn-ghost">CLOSE</button>
+        </div>
+        <div class="manual-grid">
+          <div class="manual-item">
+            <h3>1. SLIDE PENDULUM WEIGHTS</h3>
+            <p>Drag the overhead hydro-carriages with your mouse or use <strong>A / D</strong> (or Arrow Keys). Moving the carriage shifts the pendulum's swing arc and imparts lateral momentum.</p>
+          </div>
+          <div class="manual-item">
+            <h3>2. INDIRECT BUMPER REBOUNDS</h3>
+            <p>Platforms cannot be controlled directly. Aim your swinging pendulum and hydro-pulses into <strong>angled bumper walls</strong> so they rebound onto moving platforms and canal nodes.</p>
+          </div>
+          <div class="manual-item">
+            <h3>3. METRONOME TIMING</h3>
+            <p>Watch the glowing metronome pulse ring. Hitting rebounds on beat triggers <strong>PERFECT</strong> &amp; <strong>EXCELLENT</strong> syncs, building up to a 16x <strong>MEGA COMBO</strong>.</p>
+          </div>
+          <div class="manual-item">
+            <h3>4. FLOODGATES &amp; ABILITIES</h3>
+            <p>Avoid silted floodgate locks or clear them via bumper triggers. Spend Energy on abilities (keys <strong>1–5</strong>, activate with <strong>Space</strong>).</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 9. EPIC VICTORY SCREEN -->
+    <div id="modal-victory" class="modal hidden">
+      <div class="modal-card glass-panel victory-card">
+        <div class="victory-rays"></div>
+        <div class="victory-badge">SYNCHRONIZATION COMPLETE</div>
+        <h2 id="victory-title" class="victory-heading">AQUEDUCT STABILIZED</h2>
+
+        <div id="victory-stars" class="stars-row">
+          <div class="star-slot" data-star="1"></div>
+          <div class="star-slot" data-star="2"></div>
+          <div class="star-slot" data-star="3"></div>
+        </div>
+
+        <div class="breakdown-grid">
+          <div class="bd-row"><span>Base Synchronization</span><span id="vic-base" class="mono">0</span></div>
+          <div class="bd-row"><span>Max Combo Bonus</span><span id="vic-combo" class="mono">0</span></div>
+          <div class="bd-row"><span>Water Flow &amp; Time Bonus</span><span id="vic-flow" class="mono">0</span></div>
+          <div class="bd-row total"><span>FINAL SCORE</span><span id="vic-total" class="mono">0</span></div>
+        </div>
+
+        <div id="victory-rewards" class="rewards-strip hidden"></div>
+
+        <div class="modal-actions row">
+          <button id="btn-vic-replay" class="btn-secondary">REPLAY</button>
+          <button id="btn-vic-menu" class="btn-ghost">LEVEL SELECT</button>
+          <button id="btn-vic-next" class="btn-primary">NEXT SECTOR &rarr;</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 10. GAME OVER SCREEN -->
+    <div id="modal-gameover" class="modal hidden">
+      <div class="modal-card glass-panel gameover-card">
+        <div class="gameover-badge">CONDUIT FAILURE</div>
+        <h2 class="gameover-heading">HYDRO-CORE DESYNCHRONIZED</h2>
+        <p id="gameover-reason" class="modal-sub">Water flow collapsed below critical threshold.</p>
+        <div class="breakdown-grid">
+          <div class="bd-row"><span>Score Reached</span><span id="go-score" class="mono">0</span></div>
+          <div class="bd-row"><span>Peak Combo</span><span id="go-combo" class="mono">1x</span></div>
+          <div class="bd-row"><span>Synchronization</span><span id="go-sync" class="mono">0%</span></div>
+        </div>
+        <div class="modal-actions row">
+          <button id="btn-go-retry" class="btn-primary">RETRY SECTOR</button>
+          <button id="btn-go-menu" class="btn-secondary">MAIN MENU</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Toast notification for achievements -->
+    <div id="toast-container" class="toast-container"></div>
+  </div>
+
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>
