@@ -1,6 +1,7 @@
+(function (Hydra) {
 const STORAGE_KEY = 'hydra_metronome_save_v2';
 
-export const DEFAULT_SAVE = {
+const DEFAULT_SAVE = {
   unlockedLevels: ['level1', 'endless', 'daily'],
   levelStats: {
     level1: { stars: 0, bestScore: 0, completed: false },
@@ -19,7 +20,7 @@ export const DEFAULT_SAVE = {
   }
 };
 
-export function loadSave() {
+function loadSave() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return structuredClone(DEFAULT_SAVE);
@@ -36,7 +37,7 @@ export function loadSave() {
   }
 }
 
-export function persistSave(save) {
+function persistSave(save) {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(save));
   } catch {
@@ -44,13 +45,13 @@ export function persistSave(save) {
   }
 }
 
-export function resetSaveData() {
+function resetSaveData() {
   const fresh = structuredClone(DEFAULT_SAVE);
   persistSave(fresh);
   return fresh;
 }
 
-export function unlockAchievement(save, id) {
+function unlockAchievement(save, id) {
   if (!save.achievements.includes(id)) {
     save.achievements.push(id);
     persistSave(save);
@@ -59,7 +60,15 @@ export function unlockAchievement(save, id) {
   return false;
 }
 
-export function getTodayKey() {
+function getTodayKey() {
   const d = new Date();
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 }
+
+Hydra.DEFAULT_SAVE = DEFAULT_SAVE;
+Hydra.loadSave = loadSave;
+Hydra.persistSave = persistSave;
+Hydra.resetSaveData = resetSaveData;
+Hydra.unlockAchievement = unlockAchievement;
+Hydra.getTodayKey = getTodayKey;
+})(window.Hydra = window.Hydra || {});

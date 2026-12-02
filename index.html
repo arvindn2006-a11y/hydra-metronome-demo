@@ -82,8 +82,8 @@
             </button>
           </div>
           <button id="btn-menu-howto" class="menu-btn compact">
-            <span class="btn-label">FIELD MANUAL &amp; CONTROLS</span>
-            <span class="btn-sub">Indirect Rebound Guide</span>
+            <span class="btn-label">HOW TO PLAY</span>
+            <span class="btn-sub">Field Manual &amp; Indirect Rebound Guide</span>
           </button>
         </nav>
 
@@ -261,6 +261,7 @@
         <div class="modal-actions">
           <button id="btn-pause-resume" class="btn-primary">RESUME</button>
           <button id="btn-pause-restart" class="btn-secondary">RESTART LEVEL</button>
+          <button id="btn-pause-howto" class="btn-secondary">HOW TO PLAY</button>
           <button id="btn-pause-settings" class="btn-secondary">SETTINGS</button>
           <button id="btn-pause-quit" class="btn-danger">EXIT TO MENU</button>
         </div>
@@ -399,6 +400,12 @@
     <div id="toast-container" class="toast-container"></div>
   </div>
 
-  <script type="module" src="src/main.js"></script>
+  <script defer src="src/storage.js"></script>
+  <script defer src="src/audio.js"></script>
+  <script defer src="src/levels.js"></script>
+  <script defer src="src/physics.js"></script>
+  <script defer src="src/renderer.js"></script>
+  <script defer src="src/ui.js"></script>
+  <script defer src="src/main.js"></script>
 </body>
 </html>

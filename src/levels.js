@@ -1,6 +1,5 @@
-import { getTodayKey } from './storage.js';
-
-export const ABILITIES = [
+(function (Hydra) {
+const ABILITIES = [
   { id: 'timeSlow', name: 'TIME SLOW', cost: 25, duration: 5.5, cooldown: 9, color: '#a855f7' },
   { id: 'flowBoost', name: 'FLOW SURGE', cost: 25, duration: 5.0, cooldown: 8, color: '#00f0ff' },
   { id: 'shield', name: 'AEGIS SHIELD', cost: 30, duration: 7.0, cooldown: 11, color: '#00ffa6' },
@@ -8,7 +7,7 @@ export const ABILITIES = [
   { id: 'chain', name: 'CHAIN ARC', cost: 40, duration: 1.0, cooldown: 12, color: '#38bdf8' }
 ];
 
-export const ACHIEVEMENTS = [
+const ACHIEVEMENTS = [
   { id: 'first_sync', title: 'Conduit Initiate', desc: 'Synchronize your first canal node.' },
   { id: 'perfect_3', title: 'Metronome Virtuoso', desc: 'Land 3 PERFECT synchronizations in a row.' },
   { id: 'mega_combo', title: 'Hydro Resonance', desc: 'Reach an 8x or higher MEGA COMBO multiplier.' },
@@ -21,7 +20,7 @@ export const ACHIEVEMENTS = [
   { id: 'daily_clear', title: 'Daily Synchronizer', desc: 'Complete a Daily Challenge run.' }
 ];
 
-export const TUTORIAL_STEPS = [
+const TUTORIAL_STEPS = [
   {
     id: 'slide',
     badge: 'STEP 1 / 4 — WEIGHT SLIDING',
@@ -53,7 +52,7 @@ function hashString(str) {
   return h >>> 0;
 }
 
-export function createSeededRng(seedStr) {
+function createSeededRng(seedStr) {
   let s = hashString(seedStr) || 1;
   return () => {
     s = (Math.imul(1664525, s) + 1013904223) >>> 0;
@@ -62,7 +61,7 @@ export function createSeededRng(seedStr) {
 }
 
 // Coordinates are normalized (0..1) in arena space so the game scales cleanly to any window size.
-export function getLevelConfig(levelId) {
+function getLevelConfig(levelId) {
   if (levelId === 'level1') {
     return {
       id: 'level1',
@@ -98,7 +97,7 @@ export function getLevelConfig(levelId) {
         { id: 2, x: 0.76, y: 0.61, progress: 0, required: 100 }
       ],
       floodgates: [
-        { x: 0.37, y: 0.57, w: 0.09, silted: true, timer: 0, cycle: 14 }
+        { x: 0.37, y: 0.57, w: 0.09, silted: false, timer: 0, cycle: 14 }
       ],
       turbines: []
     };
@@ -153,7 +152,7 @@ export function getLevelConfig(levelId) {
   }
 
   if (levelId === 'daily') {
-    const today = getTodayKey();
+    const today = Hydra.getTodayKey();
     const rng = createSeededRng(`hydra-daily-${today}`);
     const bpm = Math.round(92 + rng() * 24);
     const angleShift = (rng() - 0.5) * 0.18;
@@ -246,3 +245,10 @@ export function getLevelConfig(levelId) {
     ]
   };
 }
+
+Hydra.ABILITIES = ABILITIES;
+Hydra.ACHIEVEMENTS = ACHIEVEMENTS;
+Hydra.TUTORIAL_STEPS = TUTORIAL_STEPS;
+Hydra.createSeededRng = createSeededRng;
+Hydra.getLevelConfig = getLevelConfig;
+})(window.Hydra = window.Hydra || {});

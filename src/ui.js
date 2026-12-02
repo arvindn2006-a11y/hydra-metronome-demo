@@ -1,7 +1,7 @@
-import { ABILITIES, ACHIEVEMENTS, TUTORIAL_STEPS, getLevelConfig } from './levels.js';
-import { getTodayKey } from './storage.js';
+(function (Hydra) {
+const { ABILITIES, ACHIEVEMENTS, TUTORIAL_STEPS, getLevelConfig, getTodayKey } = Hydra;
 
-export class UIManager {
+class UIManager {
   constructor() {
     this.screens = {
       splash: document.getElementById('screen-splash'),
@@ -295,3 +295,6 @@ export class UIManager {
     this.showModal('modal-gameover', true);
   }
 }
+
+Hydra.UIManager = UIManager;
+})(window.Hydra = window.Hydra || {});

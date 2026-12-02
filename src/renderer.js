@@ -1,4 +1,5 @@
-export class GameRenderer {
+(function (Hydra) {
+class GameRenderer {
   constructor(canvas) {
     this.canvas = canvas;
     this.ctx = canvas.getContext('2d');
@@ -391,18 +392,19 @@ export class GameRenderer {
   }
 
   drawPrecisionGuides(ctx, w, h, sim) {
-    if (sim.abilityTimers.precision <= 0) return;
+    const isPrecision = sim.abilityTimers.precision > 0;
     ctx.save();
-    ctx.setLineDash([6, 6]);
-    ctx.strokeStyle = 'rgba(255, 209, 102, 0.65)';
-    ctx.lineWidth = 1.8;
+    ctx.setLineDash(isPrecision ? [6, 6] : [4, 8]);
+    ctx.strokeStyle = isPrecision ? 'rgba(255, 209, 102, 0.78)' : 'rgba(0, 240, 255, 0.28)';
+    ctx.lineWidth = isPrecision ? 2.0 : 1.3;
+    const lenScale = isPrecision ? 0.45 : 0.2;
     for (const p of sim.pendulums) {
       const tangentX = Math.cos(p.angle) * p.angularVel * p.length * 0.68;
       const vx = Math.max(-0.55, Math.min(0.55, tangentX));
       const vy = 0.36;
       ctx.beginPath();
       ctx.moveTo(p.bobX * w, p.bobY * h);
-      ctx.lineTo((p.bobX + vx * 0.45) * w, (p.bobY + vy * 0.45) * h);
+      ctx.lineTo((p.bobX + vx * lenScale) * w, (p.bobY + vy * lenScale) * h);
       ctx.stroke();
     }
     ctx.restore();
@@ -537,3 +539,6 @@ export class GameRenderer {
     }
   }
 }
+
+Hydra.GameRenderer = GameRenderer;
+})(window.Hydra = window.Hydra || {});

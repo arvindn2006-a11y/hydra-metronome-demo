@@ -1,4 +1,5 @@
-export class AudioEngine {
+(function (Hydra) {
+class AudioEngine {
   constructor() {
     this.ctx = null;
     this.masterGain = null;
@@ -179,3 +180,6 @@ export class AudioEngine {
     });
   }
 }
+
+Hydra.AudioEngine = AudioEngine;
+})(window.Hydra = window.Hydra || {});

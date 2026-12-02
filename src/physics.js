@@ -1,6 +1,7 @@
-import { ABILITIES, TUTORIAL_STEPS } from './levels.js';
+(function (Hydra) {
+const ABILITIES = Hydra.ABILITIES;
 
-export class GameSimulation {
+class GameSimulation {
   constructor(config, callbacks) {
     this.config = structuredClone(config);
     this.callbacks = callbacks || {};
@@ -630,12 +631,14 @@ export class GameSimulation {
       this.bpm += 10;
       this.addPopup(this.boss.x, this.boss.y - 0.1, 'BOSS PHASE 2 — TEMPO UP!', '#ff6b8f', 1.35);
       this.callbacks.onBossWarning?.();
-    } else if (this.boss.hp <= 33 && this.boss.phase === 2) {
+    }
+    if (this.boss.hp <= 33 && this.boss.phase === 2) {
       this.boss.phase = 3;
       this.bpm += 10;
       this.addPopup(this.boss.x, this.boss.y - 0.1, 'FINAL CORE OVERLOAD!', '#ff3366', 1.4);
       this.callbacks.onBossWarning?.();
-    } else if (this.boss.hp <= 0 && !this.boss.defeated) {
+    }
+    if (this.boss.hp <= 0 && !this.boss.defeated) {
       this.boss.defeated = true;
       this.score += 2500;
       this.spawnParticles(this.boss.x, this.boss.y, 48, '#ffd166');
@@ -713,3 +716,6 @@ export class GameSimulation {
     }
   }
 }
+
+Hydra.GameSimulation = GameSimulation;
+})(window.Hydra = window.Hydra || {});

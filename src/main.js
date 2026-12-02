@@ -1,9 +1,17 @@
-import { AudioEngine } from './audio.js';
-import { ACHIEVEMENTS, getLevelConfig } from './levels.js';
-import { GameSimulation } from './physics.js';
-import { GameRenderer } from './renderer.js';
-import { getTodayKey, loadSave, persistSave, resetSaveData, unlockAchievement } from './storage.js';
-import { UIManager } from './ui.js';
+(function (Hydra) {
+const {
+  AudioEngine,
+  ACHIEVEMENTS,
+  getLevelConfig,
+  GameSimulation,
+  GameRenderer,
+  getTodayKey,
+  loadSave,
+  persistSave,
+  resetSaveData,
+  unlockAchievement,
+  UIManager
+} = Hydra;
 
 const ui = new UIManager();
 const audio = new AudioEngine();
@@ -228,6 +236,7 @@ document.getElementById('btn-hud-pause').addEventListener('click', togglePause);
 
 document.getElementById('btn-pause-resume').addEventListener('click', togglePause);
 document.getElementById('btn-pause-restart').addEventListener('click', () => startLevel(currentLevelId));
+document.getElementById('btn-pause-howto').addEventListener('click', () => ui.showModal('modal-howto', true));
 document.getElementById('btn-pause-settings').addEventListener('click', () => {
   syncSettingsUI();
   ui.showModal('modal-settings', true);
@@ -378,3 +387,4 @@ function frame(ts) {
 syncSettingsUI();
 ui.updateMenuStats(save);
 requestAnimationFrame(frame);
+})(window.Hydra = window.Hydra || {});
