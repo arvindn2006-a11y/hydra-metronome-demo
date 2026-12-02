@@ -176,7 +176,72 @@ button:active {
   50% { box-shadow: 0 0 40px rgba(0, 240, 255, 0.85); }
 }
 
-/* 1. SPLASH SCREEN */
+/* 1. SPLASH SCREEN & CINEMATIC INTRO */
+.intro-scanline {
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(
+    to bottom,
+    rgba(0, 240, 255, 0.03) 0px,
+    rgba(0, 240, 255, 0.03) 1px,
+    transparent 1px,
+    transparent 4px
+  );
+  pointer-events: none;
+}
+
+.intro-telemetry {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.22em;
+  color: var(--cyan);
+  background: rgba(0, 240, 255, 0.08);
+  border: 1px solid rgba(0, 240, 255, 0.28);
+  padding: 5px 14px;
+  border-radius: 999px;
+}
+
+.emblem-core-glow {
+  position: absolute;
+  inset: 44px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(0, 240, 255, 0.55), transparent 70%);
+  animation: pulseGlow 2.2s infinite ease-in-out;
+}
+
+.intro-wave-bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 5px;
+  height: 24px;
+}
+
+.intro-wave-bars span {
+  width: 4px;
+  height: 10px;
+  border-radius: 4px;
+  background: linear-gradient(to top, var(--blue), var(--cyan));
+  animation: waveBar 1.1s ease-in-out infinite;
+}
+
+.intro-wave-bars span:nth-child(2) { animation-delay: 0.12s; }
+.intro-wave-bars span:nth-child(3) { animation-delay: 0.24s; }
+.intro-wave-bars span:nth-child(4) { animation-delay: 0.36s; }
+.intro-wave-bars span:nth-child(5) { animation-delay: 0.48s; }
+.intro-wave-bars span:nth-child(6) { animation-delay: 0.6s; }
+.intro-wave-bars span:nth-child(7) { animation-delay: 0.72s; }
+
+@keyframes waveBar {
+  0%, 100% { height: 6px; opacity: 0.45; }
+  50% { height: 22px; opacity: 1; }
+}
+
+.loading-brief {
+  font-size: 0.88rem;
+  color: var(--text-muted);
+  line-height: 1.4;
+}
+
 .splash-core {
   display: flex;
   flex-direction: column;

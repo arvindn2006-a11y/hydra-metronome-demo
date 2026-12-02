@@ -88,18 +88,50 @@ class GameRenderer {
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, w, h);
 
-    // Futuristic perspective tunnel ribs
-    ctx.strokeStyle = 'rgba(0, 240, 255, 0.08)';
-    ctx.lineWidth = 1.5;
+    // Futuristic perspective tunnel ribs with pulsing depth
     const cx = w * 0.5;
     const cy = h * 0.38;
     for (let i = 1; i <= 7; i++) {
-      const rx = (w * 0.09) * i;
-      const ry = (h * 0.075) * i;
+      const pulse = Math.sin(sim.time * 1.6 - i * 0.55) * 0.04 + 1;
+      const rx = (w * 0.09) * i * pulse;
+      const ry = (h * 0.075) * i * pulse;
+      ctx.strokeStyle = `rgba(0, 240, 255, ${0.04 + (8 - i) * 0.014})`;
+      ctx.lineWidth = i === 1 ? 2 : 1.3;
       ctx.beginPath();
       ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
       ctx.stroke();
     }
+
+    // Volumetric underwater light shafts
+    ctx.save();
+    for (let i = 0; i < 3; i++) {
+      const sx = w * (0.25 + i * 0.25) + Math.sin(sim.time * 0.4 + i) * 24;
+      const shaftGrad = ctx.createLinearGradient(sx, 0, sx + 40, h * 0.78);
+      shaftGrad.addColorStop(0, 'rgba(0, 240, 255, 0.08)');
+      shaftGrad.addColorStop(1, 'rgba(0, 240, 255, 0)');
+      ctx.fillStyle = shaftGrad;
+      ctx.beginPath();
+      ctx.moveTo(sx - 28, 0);
+      ctx.lineTo(sx + 28, 0);
+      ctx.lineTo(sx + 95, h * 0.78);
+      ctx.lineTo(sx - 55, h * 0.78);
+      ctx.closePath();
+      ctx.fill();
+    }
+    ctx.restore();
+
+    // Animated water surface caustic wave at bottom
+    ctx.save();
+    ctx.strokeStyle = 'rgba(0, 240, 255, 0.25)';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    for (let x = 0; x <= w; x += 24) {
+      const y = h * 0.87 + Math.sin(x * 0.02 + sim.time * 2.4) * 5;
+      if (x === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+    ctx.restore();
 
     // Side aqueduct walls
     ctx.fillStyle = 'rgba(0, 180, 255, 0.06)';
@@ -130,6 +162,20 @@ class GameRenderer {
   }
 
   drawCanalChannels(ctx, w, h, sim) {
+    // Horizontal confluent bus pipe connecting all canal nodes
+    if (sim.nodes.length > 1) {
+      const first = sim.nodes[0];
+      const last = sim.nodes[sim.nodes.length - 1];
+      ctx.save();
+      ctx.strokeStyle = 'rgba(0, 240, 255, 0.22)';
+      ctx.lineWidth = 6;
+      ctx.beginPath();
+      ctx.moveTo(first.x * w, first.y * h);
+      ctx.lineTo(last.x * w, last.y * h);
+      ctx.stroke();
+      ctx.restore();
+    }
+
     for (const n of sim.nodes) {
       const x = n.x * w;
       const topY = 0.45 * h;
@@ -371,21 +417,30 @@ class GameRenderer {
       ctx.fillText(p.label, cx, railY + 3.5);
       ctx.restore();
 
-      // Custom pendulum weight bob
+      // Custom gyroscopic pendulum weight bob
       ctx.save();
+      ctx.translate(bx, by);
       ctx.shadowColor = '#00f0ff';
-      ctx.shadowBlur = 18;
-      ctx.fillStyle = '#051e36';
+      ctx.shadowBlur = 22;
+      ctx.fillStyle = '#04182e';
       ctx.strokeStyle = '#00f0ff';
       ctx.lineWidth = 3;
       ctx.beginPath();
-      ctx.arc(bx, by, 16, 0, Math.PI * 2);
+      ctx.arc(0, 0, 17, 0, Math.PI * 2);
       ctx.fill();
+      ctx.stroke();
+
+      // Rotating inner gyro ring
+      ctx.rotate(sim.time * 2.5 + i);
+      ctx.strokeStyle = '#ffd166';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.arc(0, 0, 11, 0, Math.PI * 1.2);
       ctx.stroke();
 
       ctx.fillStyle = '#00f0ff';
       ctx.beginPath();
-      ctx.arc(bx, by, 6, 0, Math.PI * 2);
+      ctx.arc(0, 0, 5.5, 0, Math.PI * 2);
       ctx.fill();
       ctx.restore();
     }

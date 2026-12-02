@@ -14,35 +14,43 @@
     <!-- Background ambient canvas for menus -->
     <canvas id="bg-canvas" aria-hidden="true"></canvas>
 
-    <!-- 1. SPLASH SCREEN -->
+    <!-- 1. SPLASH SCREEN (CINEMATIC INTRO) -->
     <section id="screen-splash" class="screen active">
+      <div class="intro-scanline" aria-hidden="true"></div>
       <div class="splash-core">
+        <div class="intro-telemetry">SYS.09 // HYDRO-RHYTHM PROTOCOL // ONLINE</div>
         <div class="hydra-emblem">
           <div class="emblem-ring ring-outer"></div>
           <div class="emblem-ring ring-mid"></div>
           <div class="emblem-ring ring-inner"></div>
+          <div class="emblem-core-glow"></div>
           <div class="emblem-pendulum"></div>
         </div>
         <h1 class="title-glitch" data-text="HYDRA METRONOME">HYDRA METRONOME</h1>
         <p class="subtitle">CONFLUENT CANAL SYNCHRONIZATION ENGINE</p>
+        <div class="intro-wave-bars" aria-hidden="true">
+          <span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+        </div>
         <button id="btn-splash-enter" class="btn-primary pulse-glow">
           <span>INITIALIZE HYDRO-CORE</span>
         </button>
-        <p class="hint-text">Click to engage audio &amp; enter the aqueducts</p>
+        <p class="hint-text">Click to engage Web Audio &amp; enter the neon aqueducts</p>
       </div>
     </section>
 
-    <!-- 2. ANIMATED LOADING SCREEN -->
+    <!-- 2. ANIMATED LOADING SCREEN (INTRO BRIEFING) -->
     <section id="screen-loading" class="screen">
       <div class="loading-box glass-panel">
         <div class="loading-spinner">
           <div class="hydro-wave"></div>
         </div>
+        <div class="intro-telemetry">AQUEDUCT SECTOR-09 // INITIALIZING</div>
         <h2 class="loading-title">CALIBRATING CONDUITS</h2>
         <div class="progress-track">
           <div id="loading-bar" class="progress-fill"></div>
         </div>
         <p id="loading-status" class="mono-status">Pressurizing primary aqueducts...</p>
+        <p class="loading-brief">Slide pendulum weights. Rebound off angled bumpers. Synchronize the confluent canals.</p>
       </div>
     </section>
 
